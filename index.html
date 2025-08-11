@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Table Output & Processing</title>
+  <style>
+    :root{
+      --bg:#f6f8fa; --card:#fff; --muted:#666; --accent:#0b6efd;
+      --border:#e2e8f0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    body{margin:0;background:var(--bg);color:#111;padding:28px;}
+    .container{max-width:860px;margin:0 auto;}
+    h1{font-size:20px;margin:0 0 14px;}
+    p.small{color:var(--muted);margin-top:6px;}
+    .card{background:var(--card);border:1px solid var(--border);padding:18px;border-radius:8px;box-shadow:0 4px 18px rgba(13,18,25,0.04);}
+    table{width:100%;border-collapse:collapse;margin-top:12px;}
+    th,td{border:1px solid var(--border);padding:10px;text-align:center;}
+    th{background:#fafbff;font-weight:600;}
+    caption{caption-side:top;text-align:left;font-weight:600;padding-bottom:6px;}
+    .two-col{display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px;}
+    @media(min-width:720px){ .two-col{grid-template-columns:1fr 1fr;} }
+    .label{font-weight:600;margin-bottom:6px;}
+    .note{font-size:13px;color:var(--muted);margin-top:8px;}
+    .footer{margin-top:14px;font-size:13px;color:var(--muted);}
+    .btn{display:inline-block;padding:8px 12px;border-radius:6px;text-decoration:none;border:1px solid var(--accent);color:var(--accent);font-weight:600;}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Table Output & Processing</h1>
+    <div class="card">
+      <div class="label">Table 1 — Original data (Index # & Value)</div>
+      <table id="table1" aria-label="Table 1: index and values">
+        <caption>Table 1</caption>
+        <thead>
+          <tr><th>Index #</th><th>Value</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+
+      <div class="label" style="margin-top:18px">Table 2 — Computed values (from Table 1)</div>
+      <table id="table2" aria-label="Table 2: computed categories">
+        <caption>Table 2</caption>
+        <thead>
+          <tr><th>Category</th><th>Value</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+
+      <p class="note">Note: values in Table 2 are calculated using numbers taken from Table 1. They are displayed as integers, not formulas.</p>
+    </div>
+
+    <div class="footer">
+      When ready to host: push this file to a GitHub repo and enable GitHub Pages (see instructions below).
+    </div>
+  </div>
+
+  <script>
+    // === Data (your provided table) ===
+    const data = [
+      ['A1',41],['A2',18],['A3',21],['A4',63],['A5',2],
+      ['A6',53],['A7',5],['A8',57],['A9',60],['A10',93],
+      ['A11',28],['A12',3],['A13',90],['A14',39],['A15',80],
+      ['A16',88],['A17',49],['A18',60],['A19',26],['A20',28]
+    ];
+
+    // Fill Table 1
+    const tbody1 = document.querySelector('#table1 tbody');
+    data.forEach(row => {
+      const tr = document.createElement('tr');
+      const tdIndex = document.createElement('td');
+      const tdVal = document.createElement('td');
+      tdIndex.textContent = row[0];
+      tdVal.textContent = Number(row[1]); // ensure numeric
+      tr.appendChild(tdIndex);
+      tr.appendChild(tdVal);
+      tbody1.appendChild(tr);
+    });
+
+    // Helper: get value by index label 'A5' etc.
+    function valOf(label){
+      const item = data.find(r => r[0] === label);
+      return item ? Number(item[1]) : null;
+    }
+
+    // Compute Table 2 (use values from Table 1)
+    // Alpha = A5 + A20
+    // Beta  = A15 / A7
+    // Charlie = A13 * A12
+    const A5 = valOf('A5');
+    const A20 = valOf('A20');
+    const A15 = valOf('A15');
+    const A7 = valOf('A7');
+    const A13 = valOf('A13');
+    const A12 = valOf('A12');
+
+    const alpha = (A5 !== null && A20 !== null) ? (A5 + A20) : 'N/A';
+    // guard against division by zero
+    const betaRaw = (A15 !== null && A7 !== null) ? (A15 / A7) : null;
+    const beta = (betaRaw === null || !isFinite(betaRaw)) ? 'N/A' : Math.round(betaRaw) ;
+    const charlie = (A13 !== null && A12 !== null) ? (A13 * A12) : 'N/A';
+
+    const table2Data = [
+      ['Alpha', alpha],
+      ['Beta', beta],
+      ['Charlie', charlie]
+    ];
+
+    // Fill Table 2
+    const tbody2 = document.querySelector('#table2 tbody');
+    table2Data.forEach(r => {
+      const tr = document.createElement('tr');
+      const tdA = document.createElement('td');
+      const tdB = document.createElement('td');
+      tdA.textContent = r[0];
+      tdB.textContent = r[1];
+      tr.appendChild(tdA);
+      tr.appendChild(tdB);
+      tbody2.appendChild(tr);
+    });
+
+    // (Optional) log to console for debugging
+    console.log('Computed Table 2:', table2Data);
+  </script>
+</body>
+</html>
